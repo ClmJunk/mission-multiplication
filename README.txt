@@ -1,24 +1,18 @@
-# Mission Multiplication — PWA iPad
+MISSION MULTIPLICATION — VERSION 2
 
-## Fichiers
-- `index.html` : application
-- `style.css` : interface responsive
-- `app.js` : logique du jeu et sauvegarde locale
-- `manifest.webmanifest` : configuration PWA
-- `sw.js` : cache hors connexion
-- `icon-192.png`, `icon-512.png` : icônes
+Application web progressive (PWA) gratuite pour iPad.
 
-## Tester
-Ouvrir `index.html` dans un navigateur permet de tester le jeu, mais l'installation PWA et le mode hors connexion nécessitent un hébergement HTTPS.
+NOUVEAUTÉS V2
+- Évaluation avec une ou plusieurs tables choisies avant de commencer.
+- Correction détaillée à la fin : calcul, réponse donnée et bonne réponse.
+- Historique de tous les calculs, réussis ou ratés, avec filtres par date, table et résultat.
+- Révision ciblée des calculs incorrects à la fin d'une évaluation.
 
-## Publication gratuite avec GitHub Pages
-1. Créer un dépôt GitHub public.
-2. Envoyer tous les fichiers de ce dossier à la racine du dépôt.
-3. Dans Settings > Pages, choisir Deploy from a branch, puis `main` et `/root`.
-4. Ouvrir l'adresse HTTPS fournie sur l'iPad.
-5. Dans Safari : bouton Partager > Ajouter à l'écran d'accueil.
+INSTALLATION / MISE À JOUR
+1. Décompresser cette archive.
+2. Dans le dépôt GitHub mission-multiplication, remplacer les fichiers existants par le contenu du dossier mission-multiplication.
+3. Conserver les fichiers à la racine du dépôt (index.html, app.js, style.css, etc.).
+4. Attendre la publication GitHub Pages puis rouvrir l'application sur l'iPad.
+5. Si l'ancienne version reste affichée, fermer l'application depuis le sélecteur d'apps, puis la relancer. Le cache du service worker a été incrémenté en V2.
 
-## Données
-Les étoiles, le meilleur score et les calculs réussis sont conservés dans le stockage local du navigateur sur cet appareil. Aucune donnée personnelle n'est collectée et aucun compte n'est nécessaire.
-
-Note : les polices Google sont utilisées si Internet est disponible ; le jeu reste utilisable sans elles.
+Les données sont enregistrées localement dans le navigateur de l'appareil. Les étoiles, le meilleur score et les bonnes réponses précédentes utilisent la clé de stockage V1 existante. L'historique détaillé commence avec les calculs effectués en V2 : les réponses individuelles passées ne peuvent pas être reconstituées si elles n'étaient pas enregistrées par la V1.

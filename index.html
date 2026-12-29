@@ -1,91 +1,13 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#176b55">
-  <meta name="description" content="Un jeu amusant pour apprendre les tables de multiplication de 1 à 9.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css">
-  <title>Mission Multiplication</title>
-</head>
-<body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">🐾</div><div><div class="brand-name">Mission Multiplication</div><div class="brand-sub">La jungle des calculs</div></div></div>
-      <button class="sound-btn" id="soundToggle" aria-label="Activer ou couper les sons">🔊</button>
-    </header>
-
-    <section class="hero" id="homeScreen">
-      <div class="hero-copy">
-        <span class="eyebrow">🌿 EXPÉDITION MATHÉMATIQUE</span>
-        <h1>Prêt à devenir<br><em>un as des tables&nbsp;?</em></h1>
-        <p>Rejoins Léo le lion et ses amis pour explorer la jungle des multiplications !</p>
-        <div class="hero-actions">
-          <button class="primary-btn" id="startBtn">Jouer maintenant <span>➜</span></button>
-          <button class="secondary-btn" id="learnBtn">📖 Apprendre les tables</button>
-        </div>
-      </div>
-      <div class="mascot-scene" aria-label="Léo le lion, compagnon de l'aventure">
-        <div class="sun"></div><div class="leaf leaf-one">🌿</div><div class="leaf leaf-two">🍃</div>
-        <div class="mascot">🦁</div><div class="mascot-caption">Léo t'accompagne !</div>
-        <div class="spark s1">✦</div><div class="spark s2">✧</div>
-      </div>
-    </section>
-
-    <section class="stats-row" aria-label="Progression">
-      <div class="stat"><span class="stat-icon">⭐</span><div><strong id="totalStars">0</strong><small>Étoiles gagnées</small></div></div>
-      <div class="stat"><span class="stat-icon">🏅</span><div><strong id="bestScore">—</strong><small>Meilleur score</small></div></div>
-      <div class="stat"><span class="stat-icon">🧩</span><div><strong id="solvedCount">0</strong><small>Calculs réussis</small></div></div>
-    </section>
-
-    <section class="panel" id="gamePanel" hidden>
-      <div class="panel-heading">
-        <div><span class="eyebrow">🎯 TA MISSION</span><h2 id="gameTitle">Le défi de la jungle</h2></div>
-        <button class="quiet-btn" id="exitGame">✕ Quitter</button>
-      </div>
-      <div class="game-meta"><span id="questionCount">Question 1 / 10</span><span id="streak">🔥 Série : 0</span></div>
-      <div class="progress-track"><div id="progressBar"></div></div>
-      <div class="question-card">
-        <div class="question-animal" id="questionAnimal">🐒</div>
-        <p>Combien font…</p>
-        <div class="equation"><span id="factorA">3</span><b>×</b><span id="factorB">4</span><b>=</b><span class="question-mark">?</span></div>
-        <div class="answers" id="answers"></div>
-        <div class="feedback" id="feedback" aria-live="polite"></div>
-        <button class="hint-btn" id="hintBtn">💡 Un petit indice</button>
-        <div class="hint-text" id="hintText" hidden></div>
-        <button class="primary-btn next-btn" id="nextBtn" hidden>Question suivante ➜</button>
-      </div>
-    </section>
-
-    <section class="panel" id="learnPanel" hidden>
-      <div class="panel-heading"><div><span class="eyebrow">📚 LE COIN DES EXPLORATEURS</span><h2>Choisis une table</h2></div><button class="quiet-btn" id="closeLearn">✕ Fermer</button></div>
-      <div class="table-picker" id="tablePicker"></div>
-      <div class="lesson-card"><h3 id="lessonTitle">La table de 2</h3><div class="lesson-grid" id="lessonGrid"></div></div>
-      <button class="primary-btn" id="practiceFromLesson">Je veux m'entraîner ➜</button>
-    </section>
-
-    <section class="bottom-grid">
-      <article class="mini-card"><div class="mini-emoji">🦒</div><div><strong>Un peu chaque jour</strong><p>Une petite mission de 5 minutes, et tu progresses !</p></div></article>
-      <article class="mini-card"><div class="mini-emoji">🎁</div><div><strong>Des étoiles à gagner</strong><p>Chaque bonne réponse te rapproche du trésor.</p></div></article>
-    </section>
-    <footer>Une aventure pour apprendre en s'amusant 🌱 <span>•</span> Espace parent : progression conservée sur cet iPad.</footer>
-  </main>
-
-  <div class="modal-backdrop" id="resultModal" hidden>
-    <div class="result-modal">
-      <div class="result-animal" id="resultAnimal">🦁</div>
-      <div class="eyebrow">MISSION TERMINÉE</div>
-      <h2 id="resultTitle">Bravo, explorateur !</h2>
-      <div class="result-score" id="resultScore">8 / 10</div>
-      <p id="resultMessage">Tu as gagné de belles étoiles !</p>
-      <div class="result-stars" id="resultStars">⭐⭐⭐⭐</div>
-      <button class="primary-btn" id="againBtn">Nouvelle mission ↻</button>
-      <button class="secondary-btn" id="homeBtn">Retour à l'accueil</button>
-    </div>
-  </div>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#176b55"><meta name="description" content="Un jeu amusant pour apprendre les tables de multiplication de 1 à 9."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Mission Multiplication</title></head>
+<body><main class="app">
+<header class="topbar"><div class="brand"><div class="brand-mark">🐾</div><div><div class="brand-name">Mission Multiplication</div><div class="brand-sub">La jungle des calculs</div></div></div><div class="top-actions"><button class="quiet-btn" id="historyBtn">📚 Historique</button><button class="sound-btn" id="soundToggle" aria-label="Activer ou couper les sons">🔊</button></div></header>
+<section class="hero" id="homeScreen"><div class="hero-copy"><span class="eyebrow">🌿 EXPÉDITION MATHÉMATIQUE</span><h1>Prêt à devenir<br><em>un as des tables&nbsp;?</em></h1><p>Rejoins Léo le lion et ses amis pour explorer la jungle des multiplications !</p><div class="hero-actions"><button class="primary-btn" id="startBtn">Jouer maintenant <span>➜</span></button><button class="secondary-btn" id="learnBtn">📖 Apprendre les tables</button></div></div><div class="mascot-scene" aria-label="Léo le lion, compagnon de l'aventure"><div class="sun"></div><div class="leaf leaf-one">🌿</div><div class="leaf leaf-two">🍃</div><div class="mascot">🦁</div><div class="mascot-caption">Léo t'accompagne !</div><div class="spark s1">✦</div><div class="spark s2">✧</div></div></section>
+<section class="stats-row" aria-label="Progression"><div class="stat"><span class="stat-icon">⭐</span><div><strong id="totalStars">0</strong><small>Étoiles gagnées</small></div></div><div class="stat"><span class="stat-icon">🏅</span><div><strong id="bestScore">—</strong><small>Meilleur score</small></div></div><div class="stat"><span class="stat-icon">🧩</span><div><strong id="solvedCount">0</strong><small>Bonnes réponses</small></div></div></section>
+<section class="panel" id="setupPanel" hidden><div class="panel-heading"><div><span class="eyebrow">🧭 PRÉPARE TON EXPÉDITION</span><h2>Quelles tables veux-tu mélanger ?</h2></div><button class="quiet-btn" id="closeSetup">✕ Fermer</button></div><p class="panel-intro">Choisis une ou plusieurs tables. Léo préparera 10 calculs avec un mélange de tes choix.</p><div class="selection-actions"><button class="small-btn" id="selectAll">Toutes les tables</button><button class="small-btn" id="clearTables">Tout effacer</button></div><div class="table-picker multi-picker" id="testTablePicker"></div><p class="selection-note" id="selectionNote">9 tables sélectionnées</p><button class="primary-btn full-btn" id="launchTest">🚀 Lancer mon évaluation</button></section>
+<section class="panel" id="gamePanel" hidden><div class="panel-heading"><div><span class="eyebrow">🎯 TA MISSION</span><h2 id="gameTitle">Le défi de la jungle</h2></div><button class="quiet-btn" id="exitGame">✕ Quitter</button></div><div class="game-meta"><span id="questionCount">Question 1 / 10</span><span id="streak">🔥 Série : 0</span></div><div class="progress-track"><div id="progressBar"></div></div><div class="question-card"><div class="question-animal" id="questionAnimal">🐒</div><p>Combien font…</p><div class="equation"><span id="factorA">3</span><b>×</b><span id="factorB">4</span><b>=</b><span class="question-mark">?</span></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="hint-btn" id="hintBtn">💡 Un petit indice</button><div class="hint-text" id="hintText" hidden></div><button class="primary-btn next-btn" id="nextBtn" hidden>Question suivante ➜</button></div></section>
+<section class="panel" id="learnPanel" hidden><div class="panel-heading"><div><span class="eyebrow">📚 LE COIN DES EXPLORATEURS</span><h2>Choisis une table</h2></div><button class="quiet-btn" id="closeLearn">✕ Fermer</button></div><div class="table-picker" id="tablePicker"></div><div class="lesson-card"><h3 id="lessonTitle">La table de 2</h3><div class="lesson-grid" id="lessonGrid"></div></div><button class="primary-btn full-btn" id="practiceFromLesson">Je veux m'entraîner ➜</button></section>
+<section class="panel" id="historyPanel" hidden><div class="panel-heading"><div><span class="eyebrow">🗂️ TON CARNET D'EXPLORATEUR</span><h2>Historique des calculs</h2></div><button class="quiet-btn" id="closeHistory">✕ Fermer</button></div><div class="filters"><label>Date<select id="dateFilter"><option value="all">Toutes les dates</option><option value="today">Aujourd'hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select></label><label>Table<select id="historyTableFilter"><option value="all">Toutes les tables</option></select></label><label>Résultat<select id="resultFilter"><option value="all">Tous</option><option value="ok">Réussis</option><option value="wrong">Ratés</option></select></label></div><div class="history-summary" id="historySummary"></div><div class="history-list" id="historyList"></div><p class="empty-history" id="emptyHistory" hidden>Aucun calcul ne correspond à ces filtres. Reviens après ta prochaine mission !</p></section>
+<section class="bottom-grid" id="bottomGrid"><article class="mini-card"><div class="mini-emoji">🦒</div><div><strong>Un peu chaque jour</strong><p>Une petite mission de 5 minutes, et tu progresses !</p></div></article><article class="mini-card"><div class="mini-emoji">🎁</div><div><strong>Des étoiles à gagner</strong><p>Chaque bonne réponse te rapproche du trésor.</p></div></article></section><footer>Une aventure pour apprendre en s'amusant 🌱 <span>•</span> Espace parent : progression conservée sur cet iPad.</footer></main>
+<div class="modal-backdrop" id="resultModal" hidden><div class="result-modal"><div class="result-animal" id="resultAnimal">🦁</div><div class="eyebrow">MISSION TERMINÉE</div><h2 id="resultTitle">Bravo, explorateur !</h2><div class="result-score" id="resultScore">8 / 10</div><p id="resultMessage">Tu as gagné de belles étoiles !</p><div class="result-stars" id="resultStars">⭐⭐⭐⭐</div><div class="correction-box"><h3>🔎 Regardons tes réponses</h3><div id="correctionList"></div></div><button class="primary-btn" id="reviewBtn" hidden>🎯 Réviser mes erreurs</button><button class="primary-btn" id="againBtn">Nouvelle mission ↻</button><button class="secondary-btn" id="homeBtn">Retour à l'accueil</button></div></div>
+<script src="app.js"></script></body></html>
