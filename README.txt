@@ -1,8 +1,13 @@
-MISSION MULTIPLICATION — VERSION 2
+MISSION MULTIPLICATION — VERSION 2.1 — CORRECTIF
 
 Application web progressive (PWA) gratuite pour iPad.
 
-NOUVEAUTÉS V2
+CORRECTIFS V2.1
+- Réactivation du bouton « Apprendre les tables » : ouverture directe du mode apprentissage.
+- Correction du filtre « Aujourd’hui » dans l’historique.
+- Cache PWA renouvelé pour forcer le chargement du correctif.
+
+FONCTIONNALITÉS V2 CONSERVÉES
 - Évaluation avec une ou plusieurs tables choisies avant de commencer.
 - Correction détaillée à la fin : calcul, réponse donnée et bonne réponse.
 - Historique de tous les calculs, réussis ou ratés, avec filtres par date, table et résultat.
