@@ -1,8 +1,8 @@
-const CACHE = "mission-multiplication-v2-2";
+const CACHE = "mission-multiplication-v2-3";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
@@ -25,6 +25,15 @@ self.addEventListener("fetch", event => {
         caches.open(CACHE).then(cache => cache.put(event.request, copy));
       }
       return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || caches.match("./index.html")))
+    }).catch(async () => {
+      // La page demande "app.js?v=2.3" alors que le cache contient "app.js" :
+      // ignoreSearch permet de les faire correspondre hors ligne.
+      const cached = await caches.match(event.request) ||
+        await caches.match(event.request, { ignoreSearch: true });
+      if (cached) return cached;
+      // La page d'accueil ne remplace qu'une page, jamais un script ou un style.
+      if (event.request.mode === "navigate") return caches.match("./index.html");
+      return Response.error();
+    })
   );
 });
