@@ -11,6 +11,8 @@ let progress = loadProgress(),
   currentTables = [1, 2, 3, 4, 5, 6, 7, 8, 9],
   reviewQueue = [],
   missionQueue = [],
+  easyMission = false,
+  correctionsLeft = 0,
   question = 0,
   score = 0,
   streak = 0,
@@ -38,7 +40,16 @@ function writeStore(key, value) {
 
 function loadProgress() {
   let saved = readStore(storageKey) || {};
-  return { stars: 0, best: 0, solved: 0, ...saved, tableWins: saved.tableWins || {} };
+  return {
+    stars: 0,
+    best: 0,
+    solved: 0,
+    companion: 0,
+    albumSeen: 1, // nombre d'animaux déjà découverts dans l'album
+    ...saved,
+    tableWins: saved.tableWins || {},
+    mastered: Array.isArray(saved.mastered) ? saved.mastered : [],
+  };
 }
 
 function loadHistory() {
@@ -50,6 +61,8 @@ function loadSettings() {
   let saved = readStore(settingsKey) || {};
   return {
     sound: saved.sound !== false,
+    // Un son déjà coupé en V2.3 garde aussi la musique coupée.
+    music: saved.music === undefined ? saved.sound !== false : saved.music === true,
     timer: [0, 8, 15].includes(saved.timer) ? saved.timer : 0,
   };
 }
@@ -71,6 +84,25 @@ function renderStats() {
   $("totalStars").textContent = progress.stars || 0;
   $("bestScore").textContent = progress.best ? `${progress.best}/10` : "—";
   $("solvedCount").textContent = progress.solved || 0;
+  let unlocked = unlockedCount(progress.stars),
+    left = starsToNext(progress.stars),
+    fresh = unlocked - progress.albumSeen,
+    friend = companion();
+  $("animalCount").textContent = `${unlocked}/${ANIMALS.length}`;
+  $("albumBadge").hidden = fresh <= 0;
+  $("albumBadge").textContent = fresh;
+  $("nextAnimal").textContent = left
+    ? `Encore ${left} étoile${left > 1 ? "s" : ""} avant ton prochain animal.`
+    : "Ton album est complet. Quel explorateur !";
+  $("nextAnimalBar").style.width = `${left ? (1 - left / REWARDS.starsPerAnimal) * 100 : 100}%`;
+  $("mascot").textContent = friend.face;
+  $("mascotCaption").textContent = `${friend.name} t'accompagne !`;
+  $("heroFriend").textContent = `${friend.name} ${friend.kind}`;
+  $("setupFriend").textContent = friend.name;
+}
+
+function companion() {
+  return ANIMALS[progress.companion] || ANIMALS[0];
 }
 
 function randomInt(min, max) {
@@ -137,11 +169,14 @@ function stopTimer() {
 }
 
 function tickTimer() {
-  let now = performance.now();
+  let now = performance.now(),
+    secondsBefore = Math.ceil(timer.remaining / 1000);
   timer.remaining -= now - timer.last;
   timer.last = now;
   drawTimer();
+  let seconds = Math.ceil(timer.remaining / 1000);
   if (timer.remaining <= 0) answer(null, null);
+  else if (seconds < secondsBefore && seconds <= 3) Sounds.play("tick");
 }
 
 function drawTimer() {
@@ -165,7 +200,8 @@ document.addEventListener("visibilitychange", () => {
 // --- Écrans ------------------------------------------------------------
 function hideSections() {
   stopTimer();
-  ["homeScreen", "setupPanel", "gamePanel", "learnPanel", "historyPanel"].forEach(
+  Sounds.setInGame(false);
+  ["homeScreen", "setupPanel", "gamePanel", "learnPanel", "historyPanel", "albumPanel"].forEach(
     (id) => ($(id).hidden = true),
   );
   $("bottomGrid").hidden = true;
@@ -191,6 +227,7 @@ function renderSetup() {
   $("selectionNote").textContent = selectedTables.length
     ? `${selectedTables.length} table${selectedTables.length > 1 ? "s" : ""} sélectionnée${selectedTables.length > 1 ? "s" : ""} : ${selectedTables.join(", ")}`
     : "Choisis au moins une table pour commencer.";
+  $("easyNote").hidden = !isTooEasy(selectedTables, progress.mastered);
   $("launchTest").disabled = selectedTables.length === 0;
   document.querySelectorAll("#timerPicker button").forEach((btn) => {
     let active = Number(btn.dataset.timer) === settings.timer;
@@ -208,7 +245,11 @@ function openSetup() {
 function startGame(tables, { review = [], limit = 0 } = {}) {
   // Les révisions se font toujours sans chrono.
   timer.limit = review.length ? 0 : limit;
-  if (!review.length) timer.missionLimit = limit;
+  if (!review.length) {
+    timer.missionLimit = limit;
+    easyMission = isTooEasy(tables, progress.mastered);
+    correctionsLeft = easyMission ? 0 : REWARDS.maxCorrections;
+  }
   currentTables = [...tables];
   reviewQueue = [...review];
   missionQueue = review.length ? reviewQueue : buildQueue(tables);
@@ -218,6 +259,8 @@ function startGame(tables, { review = [], limit = 0 } = {}) {
   answers = [];
   hideSections();
   $("gamePanel").hidden = false;
+  Sounds.setInGame(true);
+  Sounds.play("start");
   $("gameTitle").textContent = review.length
     ? "La mission des calculs à revoir"
     : tables.length === 9
@@ -256,27 +299,6 @@ function newQuestion() {
   startTimer();
 }
 
-// Un seul lecteur audio pour toute la session : iPadOS en limite le nombre.
-let audioCtx = null;
-function playTone(ok) {
-  if (!settings.sound) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state !== "running") audioCtx.resume();
-    let ctx = audioCtx,
-      o = ctx.createOscillator(),
-      g = ctx.createGain();
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.frequency.value = ok ? 660 : 220;
-    o.type = "sine";
-    g.gain.setValueAtTime(0.08, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-    o.start();
-    o.stop(ctx.currentTime + 0.18);
-  } catch (e) {}
-}
-
 // value === null : le temps est écoulé.
 function answer(value, button) {
   if (locked) return;
@@ -308,7 +330,6 @@ function answer(value, button) {
     score++;
     streak++;
     progress.solved = (progress.solved || 0) + 1;
-    progress.stars = (progress.stars || 0) + 1;
     $("feedback").textContent =
       streak >= 3
         ? `Génial ! ${streak} bonnes réponses d'affilée ! 🔥`
@@ -321,7 +342,10 @@ function answer(value, button) {
       : `Bien essayé ! La bonne réponse était ${correct}. 💪`;
     $("feedback").classList.add("bad");
   }
-  playTone(ok);
+  if (ok) {
+    Sounds.play("correct", streak);
+    if (streak % 3 === 0) Sounds.play("streak");
+  } else Sounds.play(timedOut ? "timeout" : "wrong");
   $("streak").textContent = `🔥 Série : ${streak}`;
   $("progressBar").style.width = `${((question + 1) / missionQueue.length) * 100}%`;
   $("hintBtn").hidden = true;
@@ -332,17 +356,61 @@ function answer(value, button) {
   $("nextBtn").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
+// Ajoute les étoiles de la mission et renvoie ce qu'il faut afficher.
+function collectRewards() {
+  let review = reviewQueue.length > 0,
+    before = unlockedCount(progress.stars),
+    gains = missionGains({
+      review,
+      score,
+      total: answers.length,
+      easy: easyMission,
+      correctionsLeft,
+    });
+  if (review) correctionsLeft -= Math.min(score, correctionsLeft);
+  let mastery = masteryByTable(history);
+  for (let t = 1; t <= 9; t++) {
+    if (mastery[t] < 1 || progress.mastered.includes(t)) continue;
+    progress.mastered.push(t);
+    gains.push({ label: `Table de ${t} maîtrisée`, stars: REWARDS.mastery });
+  }
+  let total = gains.reduce((sum, gain) => sum + gain.stars, 0);
+  progress.stars += total;
+  saveProgress();
+  return { gains, total, animals: ANIMALS.slice(before, unlockedCount(progress.stars)) };
+}
+
+function showRewards({ gains, total, animals }) {
+  $("resultStars").textContent = total
+    ? `+${total} étoile${total > 1 ? "s" : ""} ⭐`
+    : "Pas de nouvelle étoile cette fois";
+  $("gainList").innerHTML = gains
+    .map((gain) => `<li><span>${gain.label}</span><b>+${gain.stars} ⭐</b></li>`)
+    .join("");
+  let last = animals[animals.length - 1];
+  $("unlockCard").hidden = !last;
+  if (last) {
+    $("unlockFace").textContent = animals.map((x) => x.face).join(" ");
+    $("unlockText").textContent =
+      animals.length > 1
+        ? `${animals.length} nouveaux animaux rejoignent ton album !`
+        : `${last.name} ${last.kind} rejoint ton album !`;
+  }
+  $("resultNext").hidden = Boolean(last);
+  $("resultNext").textContent = $("nextAnimal").textContent;
+}
+
 function finish() {
   if (!reviewQueue.length) {
     progress.best = Math.max(progress.best || 0, score);
     let key = currentTables.length === 1 ? String(currentTables[0]) : "mix";
     progress.tableWins[key] = (progress.tableWins[key] || 0) + score;
-    saveProgress();
   }
   $("resultScore").textContent = `${score} / ${answers.length}`;
   // Le message dépend du pourcentage : une révision de 1 calcul compte autant.
   let ratio = score / answers.length;
-  $("resultStars").textContent = "⭐".repeat(score);
+  let rewards = collectRewards();
+  showRewards(rewards);
   $("resultTitle").textContent =
     ratio >= 0.9
       ? "Champion de la jungle !"
@@ -351,11 +419,11 @@ function finish() {
         : "Bravo pour tes efforts !";
   $("resultMessage").textContent =
     ratio >= 0.9
-      ? "Léo est très fier de toi !"
+      ? `${companion().name} te félicite !`
       : ratio >= 0.7
         ? "Tu progresses à chaque mission. Continue !"
         : "Chaque entraînement te rend plus fort. On recommence ?";
-  $("resultAnimal").textContent = ratio >= 0.8 ? "🦁" : "🐼";
+  $("resultAnimal").textContent = companion().face;
   let wrong = answers.filter((x) => !x.ok);
   $("correctionList").innerHTML = answers
     .map(
@@ -366,6 +434,9 @@ function finish() {
   $("reviewBtn").hidden = wrong.length === 0;
   $("reviewBtn").textContent =
     wrong.length > 1 ? `🎯 Réviser mes ${wrong.length} erreurs` : "🎯 Réviser mon erreur";
+  Sounds.setInGame(false);
+  Sounds.play(ratio >= 0.9 ? "win" : ratio >= 0.7 ? "good" : "end");
+  if (rewards.animals.length) Sounds.play("unlock");
   $("resultModal").hidden = false;
 }
 
@@ -397,6 +468,53 @@ function showLesson(table = 2) {
     { length: 10 },
     (_, i) => `<div>${table} × ${i + 1} = ${table * (i + 1)}</div>`,
   ).join("");
+}
+
+function openAlbum() {
+  $("resultModal").hidden = true;
+  hideSections();
+  $("albumPanel").hidden = false;
+  renderAlbum();
+  // Les nouveautés ne sont signalées qu'à la première ouverture.
+  progress.albumSeen = unlockedCount(progress.stars);
+  saveProgress();
+}
+
+function renderAlbum(seen = progress.albumSeen) {
+  let unlocked = unlockedCount(progress.stars),
+    grid = $("albumGrid");
+  $("albumIntro").textContent =
+    `${unlocked} animaux sur ${ANIMALS.length}. Touche un animal pour en faire ton compagnon.`;
+  grid.innerHTML = "";
+  ANIMALS.forEach((animal, i) => {
+    let btn = document.createElement("button"),
+      open = i < unlocked,
+      active = open && companion() === animal;
+    btn.type = "button";
+    btn.disabled = !open;
+    btn.className = active ? "active" : "";
+    btn.innerHTML = open
+      ? `<span>${animal.face}</span><strong>${animal.name}</strong><small>${active ? "Ton compagnon" : i >= seen ? "Nouveau !" : animal.kind}</small>`
+      : `<span>❔</span><strong>Mystère</strong><small>à ${i * REWARDS.starsPerAnimal} ⭐</small>`;
+    if (open) {
+      btn.setAttribute("aria-pressed", active);
+      btn.addEventListener("click", () => {
+        progress.companion = i;
+        saveProgress();
+        renderAlbum();
+        Sounds.play("hint");
+      });
+    }
+    grid.appendChild(btn);
+  });
+  let mastery = masteryByTable(history);
+  $("masteryList").innerHTML = Object.keys(mastery)
+    .map((t) => {
+      let done = progress.mastered.includes(Number(t)),
+        percent = done ? 100 : Math.floor(mastery[t] * 100);
+      return `<div class="mastery-row"><strong>Table de ${t}</strong><div class="progress-track"><div style="width:${percent}%"></div></div><b>${done ? "🏆" : `${percent} %`}</b></div>`;
+    })
+    .join("");
 }
 
 function openHistory() {
@@ -444,6 +562,9 @@ function renderHistory() {
 }
 $("startBtn").addEventListener("click", openSetup);
 $("learnBtn").addEventListener("click", () => showLesson(2));
+$("albumBtn").addEventListener("click", openAlbum);
+$("unlockBtn").addEventListener("click", openAlbum);
+$("closeAlbum").addEventListener("click", showHome);
 $("historyBtn").addEventListener("click", openHistory);
 $("closeHistory").addEventListener("click", showHome);
 $("dateFilter").addEventListener("change", renderHistory);
@@ -472,6 +593,7 @@ $("exitGame").addEventListener("click", showHome);
 $("nextBtn").addEventListener("click", next);
 $("hintBtn").addEventListener("click", () => {
   $("hintText").hidden = !$("hintText").hidden;
+  if (!$("hintText").hidden) Sounds.play("hint");
   $("hintText").textContent =
     `Astuce : ${a} × ${b}, c'est ${a} ajouté ${b} fois : ${Array(b).fill(a).join(" + ")}.`;
 });
@@ -493,7 +615,26 @@ $("reviewBtn").addEventListener("click", () => {
 $("homeBtn").addEventListener("click", showHome);
 function renderSound() {
   $("soundToggle").textContent = settings.sound ? "🔊" : "🔇";
+  $("soundToggle").setAttribute("aria-pressed", settings.sound);
+  $("musicToggle").classList.toggle("off", !settings.music);
+  $("musicToggle").setAttribute("aria-pressed", settings.music);
+  Sounds.setEffects(settings.sound);
+  Sounds.setMusic(settings.music);
 }
+$("musicToggle").addEventListener("click", () => {
+  settings.music = !settings.music;
+  saveSettings();
+  renderSound();
+});
+// Petit son sur les boutons, sauf ceux qui ont déjà leur propre effet.
+document.addEventListener("click", (event) => {
+  let btn = event.target.closest("button");
+  if (!btn || btn.closest("#answers") || btn.closest("#albumGrid")) return;
+  if (["launchTest", "practiceFromLesson", "againBtn", "reviewBtn", "hintBtn"].includes(btn.id))
+    return;
+  if (btn.id === "nextBtn" && !$("resultModal").hidden) return;
+  Sounds.play("click");
+});
 $("soundToggle").addEventListener("click", () => {
   settings.sound = !settings.sound;
   saveSettings();
@@ -512,5 +653,5 @@ renderSound();
 renderSetup();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   window.addEventListener("load", () =>
-    navigator.serviceWorker.register("./sw.js?v=2.3").catch(() => {}),
+    navigator.serviceWorker.register("./sw.js?v=2.5").catch(() => {}),
   );
