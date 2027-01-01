@@ -1,4 +1,4 @@
-const CACHE = "mission-multiplication-v2-5";
+const CACHE = "mission-multiplication-v2-6";
 const FILES = [
   "./",
   "./index.html",

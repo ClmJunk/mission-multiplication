@@ -2,8 +2,8 @@
 // Tout est synthétisé par le navigateur : aucun fichier audio à télécharger,
 // donc aucun droit d'auteur à gérer et un fonctionnement hors ligne.
 const Sounds = (() => {
-  const MUSIC_VOLUME = 0.5;
-  const MUSIC_VOLUME_IN_GAME = 0.22; // plus discret pendant les calculs
+  const MUSIC_VOLUME = 0.8;
+  const MUSIC_VOLUME_IN_GAME = 0.4; // plus discret pendant les calculs
   const STEP = 0.3; // durée d'une croche de la musique, en secondes
   let ctx = null,
     master,
@@ -138,16 +138,17 @@ const Sounds = (() => {
     [C5, D5, E5, 0, A5, 0, G5, 0],
     [E5, 0, D5, 0, C5, 0, 0, 0],
   ];
-  const BASS = [130.81, 110, 98, 130.81];
+  // Pas plus grave : les haut-parleurs d'une tablette ne restituent pas les basses.
+  const BASS = [261.63, 220, 196, 261.63];
 
   function playStep(at) {
     let bar = Math.floor(step / 8) % 4,
       beat = step % 8,
       f = PHRASES[bar][beat];
-    if (f && Math.random() > 0.15) marimba(music, f, at, 0.15, 0.6);
+    if (f && Math.random() > 0.15) marimba(music, f, at, 0.3, 0.7);
     if (beat === 0 || beat === 4)
-      tone(music, { f: BASS[bar] * (beat ? 1.5 : 1), at, d: 1, v: 0.2, type: "triangle" });
-    if (beat % 2) shaker(music, at, 0.035);
+      tone(music, { f: BASS[bar] * (beat ? 1.5 : 1), at, d: 1, v: 0.16, type: "triangle" });
+    if (beat % 2) shaker(music, at, 0.07);
     if (beat === 6 && Math.random() < 0.3) bird(music, at);
     step++;
   }
